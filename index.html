@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VoyageFlow – Travel Experience Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-page: #f5f2ec;
+      --bg-shell: #fffaf3;
+      --bg-soft: #f1e7da;
+      --bg-card: #ffffff;
+
+      --sand: #facc72;
+      --sand-soft: #fef3c7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --brown: #3f2f27;
+
+      --border-subtle: #e2d5c4;
+
+      --text-main: #1f2933;
+      --text-soft: #4b5563;
+      --text-muted: #6b7280;
+
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+
+      --shadow-soft: 0 24px 60px rgba(15, 23, 42, 0.15);
+      --shadow-card: 0 16px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #fef3c7 0, #f5f2ec 40%, #f9fafb 100%);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 0.65rem 1.7rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 12px 30px rgba(249, 115, 22, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 38px rgba(249, 115, 22, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--teal);
+      border: 1px solid var(--teal);
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.3rem 1rem 2.5rem;
+    }
+
+    .shell-inner {
+      background: var(--bg-shell);
+      border-radius: 30px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 126, 98, 0.3);
+      min-height: calc(100vh - 2.6rem);
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      overflow: visible;
+    }
+
+    @media (max-width: 900px) {
+      .shell-inner {
+        grid-template-columns: 1fr;
+        border-radius: 22px;
+      }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: linear-gradient(180deg, #0f766e, #134e4a);
+      color: #f9fafb;
+      padding: 1.5rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 0.8rem;
+      }
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background: conic-gradient(
+        from 130deg,
+        #f97316,
+        #facc72,
+        #22c55e,
+        #0ea5e9,
+        #f97316
+      );
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.5);
+    }
+
+    .brand-text {
+      font-size: 0.9rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 900px) {
+      .step-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+      opacity: 0.9;
+    }
+
+    .step-item:hover {
+      background: rgba(15, 118, 110, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .step-item.active {
+      background: #facc72;
+      color: #1f2933;
+    }
+
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 250, 252, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.3);
+    }
+
+    .step-item.active .step-badge {
+      background: #1f2933;
+      color: #facc72;
+      border-color: transparent;
+    }
+
+    .step-label-main {
+      font-weight: 500;
+    }
+
+    .step-label-sub {
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    .sidebar-footer {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      margin-top: auto;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar-footer {
+        display: none;
+      }
+    }
+
+    /* Main */
+    .main-area {
+      padding: 1.4rem 1.5rem 2rem;
+      overflow: auto;
+    }
+
+    .page {
+      display: none;
+      min-height: 100%;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.2rem;
+      gap: 0.8rem;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .page-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* PAGE 1 – Hero with floating form */
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 1.8rem;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Hero panel: background image + full-height overlay */
+    .hero-panel {
+      position: relative;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(214, 180, 116, 0.6);
+      overflow: hidden;
+      min-height: 470px;
+      background-image: url("https://images.pexels.com/photos/3601426/pexels-photo-3601426.jpeg?auto=compress&cs=tinysrgb&w=1600");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        120deg,
+        rgba(15, 23, 42, 0.65),
+        rgba(15, 23, 42, 0.1)
+      );
+    }
+
+    /* overlay fills the card → top & bottom zones */
+    .hero-overlay {
+      position: absolute;
+      inset: 1.8rem;
+      color: #ffffff;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-top {
+      max-width: 520px;
+    }
+
+    .hero-kicker {
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-main-title {
+      font-size: 2.1rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-text {
+      font-size: 1rem;
+      opacity: 0.96;
+      max-width: 520px;
+      line-height: 1.55;
+    }
+
+    /* Form card */
+    .form-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 1.2rem 1.3rem 1.3rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(212, 181, 134, 0.7);
+    }
+
+    .form-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .form-subtitle {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.82rem;
+    }
+
+    .form-group label {
+      font-weight: 500;
+    }
+
+    .form-group input {
+      border-radius: 0.9rem;
+      border: 1px solid var(--border-subtle);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.86rem;
+      outline: none;
+      background: #fffbf5;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .form-group input::placeholder {
+      color: #9ca3af;
+    }
+
+    .form-group input:focus {
+      border-color: var(--teal);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18);
+    }
+
+    .error-text {
+      font-size: 0.72rem;
+      color: #b91c1c;
+      display: none;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 0.9rem;
+    }
+
+    /* PAGE 2 – Horizontal destination strip */
+    .destination-strip {
+      display: flex;
+      overflow-x: auto;
+      gap: 1rem;
+      padding: 0.4rem 0 0.2rem; 
+      scroll-snap-type: x mandatory;
+    }
+
+    .dest-card {
+      min-width: 260px;
+      max-width: 260px;
+      background: var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid rgba(214, 184, 136, 0.8);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      scroll-snap-align: start;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dest-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .dest-body {
+      padding: 0.8rem 0.9rem 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    .dest-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #92400e;
+      margin-bottom: 0.2rem;
+    }
+
+    .dest-title {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .dest-text {
+      color: var(--text-soft);
+      margin-bottom: 0.35rem;
+    }
+
+    .dest-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .dest-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.9rem;
+    }
+
+    /* PAGE 3 – Planner */
+    .planner-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+      gap: 1.4rem;
+    }
+
+    @media (max-width: 900px) {
+      .planner-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .group-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .option-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .option-row {
+      background: #fffdf7;
+      border-radius: 16px;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid rgba(226, 199, 155, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      box-shadow: var(--shadow-card);
+      font-size: 0.84rem;
+    }
+
+    .option-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .option-name {
+      font-weight: 500;
+      color: var(--brown);
+    }
+
+    .option-price {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .option-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #f97316;
+    }
+
+    .planner-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    .summary-sticker {
+      background: #0f172a;
+      color: #e5e7eb;
+      border-radius: 20px;
+      padding: 1.1rem 1.3rem;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.65);
+      font-size: 0.86rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.2rem;
+    }
+
+    .summary-total {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 0.8rem 0 0.7rem;
+    }
+
+    .summary-note {
+      font-size: 0.77rem;
+      color: #9ca3af;
+      margin-bottom: 0.85rem;
+    }
+
+    /* PAGE 3 bottom bar – mobile friendly */
+    .bottom-bar {
+      position: sticky;
+      bottom: 0;
+      margin-top: 1.4rem;
+      padding-top: 0.6rem;
+      background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(245, 242, 236, 0.96)
+      );
+    }
+
+    .bottom-bar-inner {
+      background: #0f172a;
+      color: #f9fafb;
+      border-radius: 18px;
+      padding: 0.7rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      font-size: 0.84rem;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.65);
+    }
+
+    .bottom-bar-total {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    /* PAGE 4 – Final strip */
+    .done-strip {
+      background: linear-gradient(90deg, #fef3c7, #ccfbf1);
+      border-radius: 26px;
+      padding: 1.8rem 1.9rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 1.6rem;
+      align-items: center;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(214, 184, 136, 0.8);
+      margin-top: 1.7rem;
+    }
+
+    @media (max-width: 800px) {
+      .done-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .done-visual {
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
+    }
+
+    .done-visual img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .done-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: var(--brown);
+    }
+
+    .done-text {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-bottom: 1.3rem;
+    }
+
+    .done-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 1.5rem 1.7rem;
+      max-width: 340px;
+      width: 90%;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(214, 184, 136, 0.8);
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .modal-icon {
+      font-size: 1.9rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-title {
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .modal-text {
+      font-size: 0.86rem;
+      color: var(--text-soft);
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Shared Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-icon" id="modalIcon">✅</div>
+      <div class="modal-title" id="modalTitle">Success</div>
+      <div class="modal-text" id="modalMessage">
+        Your details are valid.
+      </div>
+      <button id="modalButton">Continue</button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <div class="shell-inner">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div>
+          <div class="brand-block">
+            <div class="brand-mark"></div>
+            <div>
+              <div class="brand-text">VoyageFlow</div>
+              <div class="brand-sub">Travel Experience Simulator</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="step-list">
+          <div class="step-item active" data-target="page1" onclick="goToStep(this)">
+            <div class="step-badge">1</div>
+            <div>
+              <div class="step-label-main">Traveller</div>
+              <div class="step-label-sub">Basic details</div>
+            </div>
+          </div>
+          <div class="step-item" data-target="page2" onclick="goToStep(this)">
+            <div class="step-badge">2</div>
+            <div>
+              <div class="step-label-main">Destinations</div>
+              <div class="step-label-sub">Inspiration cards</div>
+            </div>
+          </div>
+          <div class="step-item" data-target="page3" onclick="goToStep(this)">
+            <div class="step-badge">3</div>
+            <div>
+              <div class="step-label-main">Planner</div>
+              <div class="step-label-sub">Options & totals</div>
+            </div>
+          </div>
+          <div class="step-item" data-target="page4" onclick="goToStep(this)">
+            <div class="step-badge">4</div>
+            <div>
+              <div class="step-label-main">Finish</div>
+              <div class="step-label-sub">Thank you view</div>
+            </div>
+          </div>
+        </nav>
+
+      </aside>
+
+      <!-- Main content -->
+      <section class="main-area">
+        <!-- PAGE 1 -->
+        <div class="page active" id="page1">
+          <header class="page-header">
+            <div>
+              <h2 class="page-title">Step 1 · Traveller details</h2>
+            </div>
+          </header>
+
+          <div class="hero-layout">
+            <!-- Hawaii hero -->
+            <div class="hero-panel">
+              <div class="hero-overlay">
+                <div class="hero-top">
+                  <div class="hero-kicker">TROPICAL ESCAPES · ISLAND STAYS</div>
+                  <h1 class="hero-main-title">See your next escape begin here.</h1>
+                </div>
+
+                <p class="hero-text">
+                  A warm, cinematic preview of your dream journey — before any real booking happens.
+                </p>
+              </div>
+            </div>
+
+            <!-- Form -->
+            <div id="formContainer">
+              <div class="form-card">
+                <div class="form-title">Traveller info</div>
+                <div class="form-subtitle">All fields are required to continue.</div>
+                <form id="registrationForm">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label for="name">Full name</label>
+                      <input id="name" type="text" placeholder="Your name" required />
+                      <div class="error-text" id="errorName">Name is required.</div>
+                    </div>
+                    <div class="form-group">
+                      <label for="email">Email</label>
+                      <input id="email" type="email" placeholder="you@example.com" required />
+                      <div class="error-text" id="errorEmail">Enter a valid email address.</div>
+                    </div>
+                    <div class="form-group">
+                      <label for="phone">Phone (10 digits)</label>
+                      <input id="phone" type="tel" maxlength="10" placeholder="0000000000" required />
+                      <div class="error-text" id="errorPhone">Phone must be exactly 10 digits.</div>
+                    </div>
+                    <div class="form-group">
+                      <label for="pin">PIN code (6 digits)</label>
+                      <input id="pin" type="text" maxlength="6" placeholder="560001" required />
+                      <div class="error-text" id="errorPin">PIN must be exactly 6 digits.</div>
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit">Continue to destinations</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 2 -->
+        <div class="page" id="page2">
+          <header class="page-header">
+            <div>
+              <h2 class="page-title">Step 2 · Destination inspiration</h2>
+              <p class="page-subtitle">
+                Swipe through these sample cards to get a feel for different kinds of trips.
+              </p>
+            </div>
+          </header>
+
+          <div class="destination-strip" id="destStrip">
+            <article class="dest-card">
+              <img src="https://images.pexels.com/photos/338515/pexels-photo-338515.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Paris" />
+              <div class="dest-body">
+                <div class="dest-tag">Europe · Paris</div>
+                <div class="dest-title">Riverside evenings & café mornings.</div>
+                <p class="dest-text">
+                  Mix landmarks with lazy walks along the Seine and side-street bakeries.
+                </p>
+                <p class="dest-meta">Best for couples · first-time Europe.</p>
+              </div>
+            </article>
+
+            <article class="dest-card">
+              <img src="https://images.pexels.com/photos/3732905/pexels-photo-3732905.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Tokyo" />
+              <div class="dest-body">
+                <div class="dest-tag">Asia · Tokyo</div>
+                <div class="dest-title">Neon, noodles and quiet shrines.</div>
+                <p class="dest-text">
+                  Balance game arcades and ramen counters with calm temple gardens.
+                </p>
+                <p class="dest-meta">Great for solo travellers & food lovers.</p>
+              </div>
+            </article>
+
+            <article class="dest-card">
+              <img src="https://images.pexels.com/photos/532263/pexels-photo-532263.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Rome" />
+              <div class="dest-body">
+                <div class="dest-tag">Europe · Rome</div>
+                <div class="dest-title">History on every corner.</div>
+                <p class="dest-text">
+                  Colosseum by day, lantern-lit piazzas by night, with espresso in between.
+                </p>
+                <p class="dest-meta">Ideal for history & culture fans.</p>
+              </div>
+            </article>
+
+            <article class="dest-card">
+              <img src="https://images.pexels.com/photos/2341830/pexels-photo-2341830.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Dubai" />
+              <div class="dest-body">
+                <div class="dest-tag">Middle East · Dubai</div>
+                <div class="dest-title">Skyline views, desert trails.</div>
+                <p class="dest-text">
+                  Mix malls and marinas with sunset dune drives and night markets.
+                </p>
+                <p class="dest-meta">Fun for groups & families.</p>
+              </div>
+            </article>
+
+            <article class="dest-card">
+              <img src="https://images.pexels.com/photos/2387873/pexels-photo-2387873.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Bali" />
+              <div class="dest-body">
+                <div class="dest-tag">Asia · Bali</div>
+                <div class="dest-title">Rice fields, surf & slow days.</div>
+                <p class="dest-text">
+                  Combine yoga mornings, scooter rides and chilled beach sunsets.
+                </p>
+                <p class="dest-meta">Perfect for retreats & remote work.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- <p class="dest-hint">
+            Hint: this row is scrollable horizontally — implemented with CSS scroll-snap and basic HTML only.
+          </p> -->
+
+          <div style="margin-top: 1.3rem; text-align: right;">
+            <button onclick="showPage('page3')">Go to price planner</button>
+          </div>
+        </div>
+
+        <!-- PAGE 3 -->
+        <div class="page" id="page3">
+          <header class="page-header">
+            <div>
+              <h2 class="page-title">Step 3 · Trip options & total</h2>
+              <p class="page-subtitle">
+                Tick the parts of the trip you’d like to include. The total at the bottom updates instantly.
+              </p>
+            </div>
+          </header>
+
+          <div class="planner-grid">
+            <div>
+              <!-- Travel -->
+              <section class="option-group">
+                <h3 class="group-title">Travel</h3>
+                <div class="option-stack">
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Economy flight</span>
+                      <span class="option-price">₹18,000</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="18000" />
+                  </label>
+
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Business flight</span>
+                      <span class="option-price">₹45,000</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="45000" />
+                  </label>
+
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">High-speed train</span>
+                      <span class="option-price">₹12,000</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="12000" />
+                  </label>
+
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Local transfers</span>
+                      <span class="option-price">₹3,500</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="3500" />
+                  </label>
+                </div>
+              </section>
+
+              <!-- Food -->
+              <section class="option-group">
+                <h3 class="group-title">Food</h3>
+                <div class="option-stack">
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Standard meals</span>
+                      <span class="option-price">₹4,000</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="4000" />
+                  </label>
+
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Local food tour</span>
+                      <span class="option-price">₹6,500</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="6500" />
+                  </label>
+
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Fine dining night</span>
+                      <span class="option-price">₹9,000</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="9000" />
+                  </label>
+
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Street food explorer</span>
+                      <span class="option-price">₹3,000</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="3000" />
+                  </label>
+                </div>
+              </section>
+
+              <!-- Activities -->
+              <section class="option-group">
+                <h3 class="group-title">Activities</h3>
+                <div class="option-stack">
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">City highlights tour</span>
+                      <span class="option-price">₹3,500</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="3500" />
+                  </label>
+
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Adventure experience</span>
+                      <span class="option-price">₹8,000</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="8000" />
+                  </label>
+
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Sunset cruise</span>
+                      <span class="option-price">₹5,500</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="5500" />
+                  </label>
+
+                  <label class="option-row">
+                    <div class="option-main">
+                      <span class="option-name">Wellness & spa day</span>
+                      <span class="option-price">₹6,000</span>
+                    </div>
+                    <input type="checkbox" class="price-option" data-price="6000" />
+                  </label>
+                </div>
+              </section>
+
+              <p class="planner-note">
+                <!-- All calculations are done in JavaScript, purely on the front end, to show how totals react to user input. -->
+              </p>
+            </div>
+
+            <!-- Summary -->
+            <div>
+              <div class="summary-sticker">
+                <div class="summary-line">
+                  <span>Base simulation fee</span>
+                  <span>₹0</span>
+                </div>
+                <div class="summary-line">
+                  <span>Selected options</span>
+                  <span id="itemsCount">0</span>
+                </div>
+                <div class="summary-total" id="totalPrice">₹0</div>
+                <div class="summary-note">
+                  <!-- This is not a real booking system. The summary is only a visual and interactive representation of your choices. -->
+                </div>
+                <button onclick="openConfirmModal()">Confirm simulated trip</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- sticky bottom bar -->
+          <div class="bottom-bar">
+            <div class="bottom-bar-inner">
+              <div>
+                Total:
+                <span class="bottom-bar-total" id="bottomBarTotal">₹0</span>
+                <span style="font-size: 0.78rem; opacity: 0.9;">
+                  · items <span id="bottomBarCount">0</span>
+                </span>
+              </div>
+              <button style="padding-inline: 1.3rem;" onclick="openConfirmModal()">
+                Finish flow
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 4 -->
+        <div class="page" id="page4">
+          <header class="page-header">
+            <div>
+              <h2 class="page-title">Step 4 · Your voyage is ready</h2>
+              <p class="page-subtitle">
+                You’ve completed the full VoyageFlow simulation from details to confirmation.
+              </p>
+            </div>
+          </header>
+
+          <div class="done-strip">
+            <div class="done-visual">
+              <img
+                src="https://images.pexels.com/photos/4548805/pexels-photo-4548805.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                alt="Island view"
+              />
+            </div>
+            <div>
+              <h3 class="done-title">Thanks for travelling with VoyageFlow ✨</h3>
+              <p class="done-text">
+                <!-- This screen marks the end of the demo journey. Behind the scenes you’ve seen
+                form validation, a scrollable inspiration strip, a live price calculator and
+                a final confirmation — all using HTML, CSS and JavaScript only. -->
+              </p>
+              <div class="done-actions">
+                <button onclick="showPage('page1')">Start again</button>
+                <button class="btn-ghost" onclick="showPage('page2')">
+                  Browse destinations
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Sidebar step switching
+    function goToStep(el) {
+      const target = el.getAttribute("data-target");
+      showPage(target);
+      document.querySelectorAll(".step-item").forEach((item) =>
+        item.classList.remove("active")
+      );
+      el.classList.add("active");
+    }
+
+    function updateStepHighlight(pageId) {
+      document.querySelectorAll(".step-item").forEach((item) => {
+        item.classList.toggle(
+          "active",
+          item.getAttribute("data-target") === pageId
+        );
+      });
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach((p) =>
+        p.classList.remove("active")
+      );
+      document.getElementById(pageId).classList.add("active");
+      updateStepHighlight(pageId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Registration validation
+    const regForm = document.getElementById("registrationForm");
+    regForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const pin = document.getElementById("pin").value.trim();
+
+      let ok = true;
+
+      function showError(id, show) {
+        document.getElementById(id).style.display = show ? "block" : "none";
+      }
+
+      if (!name) {
+        ok = false;
+        showError("errorName", true);
+      } else showError("errorName", false);
+
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(email)) {
+        ok = false;
+        showError("errorEmail", true);
+      } else showError("errorEmail", false);
+
+      const phonePattern = /^\d{10}$/;
+      if (!phonePattern.test(phone)) {
+        ok = false;
+        showError("errorPhone", true);
+      } else showError("errorPhone", false);
+
+      const pinPattern = /^\d{6}$/;
+      if (!pinPattern.test(pin)) {
+        ok = false;
+        showError("errorPin", true);
+      } else showError("errorPin", false);
+
+      if (!ok) return;
+
+      openModal({
+        icon: "🎉",
+        title: "Details confirmed",
+        message: "You’re ready to explore some destinations.",
+        onClose: function () {
+          showPage("page2");
+        },
+      });
+    });
+
+    // Price calculator
+    const optionChecks = document.querySelectorAll(".price-option");
+    const totalPriceEl = document.getElementById("totalPrice");
+    const itemsCountEl = document.getElementById("itemsCount");
+    const bottomBarTotal = document.getElementById("bottomBarTotal");
+    const bottomBarCount = document.getElementById("bottomBarCount");
+
+    function updateTotals() {
+      let total = 0;
+      let count = 0;
+      optionChecks.forEach((cb) => {
+        if (cb.checked) {
+          total += Number(cb.dataset.price || 0);
+          count++;
+        }
+      });
+      const formatted = "₹" + total.toLocaleString("en-IN");
+      totalPriceEl.textContent = formatted;
+      bottomBarTotal.textContent = formatted;
+      itemsCountEl.textContent = count;
+      bottomBarCount.textContent = count;
+    }
+
+    optionChecks.forEach((cb) => cb.addEventListener("change", updateTotals));
+
+    // Modal logic
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalIconEl = document.getElementById("modalIcon");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalMessageEl = document.getElementById("modalMessage");
+    const modalButton = document.getElementById("modalButton");
+    let modalHandler = null;
+
+    function openModal({ icon, title, message, onClose }) {
+      modalIconEl.textContent = icon || "ℹ️";
+      modalTitleEl.textContent = title || "Notice";
+      modalMessageEl.textContent = message || "";
+      modalHandler = typeof onClose === "function" ? onClose : null;
+      modalBackdrop.classList.add("active");
+    }
+
+    modalButton.addEventListener("click", () => {
+      modalBackdrop.classList.remove("active");
+      if (modalHandler) modalHandler();
+    });
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) {
+        modalBackdrop.classList.remove("active");
+        if (modalHandler) modalHandler();
+      }
+    });
+
+    function openConfirmModal() {
+      openModal({
+        icon: "✈️",
+        title: "Trip simulated",
+        message: "Your selections have been captured",
+        onClose: function () {
+          showPage("page4");
+        },
+      });
+    }
+  </script>
+</body>
+</html>
+
